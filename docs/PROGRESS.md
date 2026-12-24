@@ -5,8 +5,8 @@ Tick each step when done and write what you learned in your own words.
 ## Week 1: Setup & Foundations
 - [x] 1.1 Monorepo structure + Git + `.gitignore`
 - [x] 1.2 PostgreSQL with Docker Compose
-- [ ] 1.3 Create NestJS app, understand modules / controllers / services
-- [ ] 1.4 Prisma setup + first schema (User) + migration
+- [x] 1.3 Create NestJS app, understand modules / controllers / services
+- [x] 1.4 Prisma setup + first schema (User) + migration
 - [ ] 1.5 Full schema (Venue, Pitch, Booking, Payment) + seed data
 - [ ] 1.6 Swagger docs
 - [ ] 1.7 Create Flutter app + folder structure
@@ -63,3 +63,13 @@ Tick each step when done and write what you learned in your own words.
 - **Docker Compose** defines infrastructure (our PostgreSQL 16 database) as code in `docker-compose.yml`, so anyone can spin up the exact same DB with `docker compose up -d`.
 - A **named volume** (`postgres_data`) persists database files outside the container so data survives restarts or container rebuilds.
 - A **healthcheck** (`pg_isready`) lets Docker verify Postgres is actually ready to accept connections, not just that the container started.
+
+### 1.3 Create NestJS app (modules, controllers, services)
+- NestJS organizes code into **Modules** (wiring boxes), **Controllers** (handle HTTP routes/requests/responses), and **Services** (business logic marked `@Injectable()`).
+- **Dependency Injection (DI):** Instead of calling `new AppService()`, NestJS creates the service and passes it into the controller's constructor automatically — similar to `Get.put()` / `Get.find()` in GetX, but enforced via constructor parameters so testing is easy.
+- Added a real `GET /health` endpoint so we can verify the API is alive (and connect Flutter to it in Step 1.9).
+
+### 1.4 Prisma setup + first schema (User) + migration
+- **Prisma** is a type-safe ORM: we define models in `prisma/schema.prisma`, generate SQL **migrations** (version-controlled database history), and get a generated TypeScript client (`@prisma/client`).
+- Marking `PrismaModule` with `@Global()` lets any feature module inject `PrismaService` without importing `PrismaModule` repeatedly.
+- `PrismaService` implements `OnModuleInit` / `OnModuleDestroy` so NestJS opens and closes the Postgres connection cleanly with the app lifecycle.

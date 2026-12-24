@@ -17,6 +17,7 @@ node_modules/
 dist/
 coverage/
 *.log
+*.tsbuildinfo
 
 # Flutter / Dart (apps/mobile)
 .dart_tool/
