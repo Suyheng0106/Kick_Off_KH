@@ -12,13 +12,117 @@ enum Role {
   OWNER
 }
 
+enum PitchType {
+  FIVE
+  SEVEN
+}
+
+enum BookingStatus {
+  PENDING
+  CONFIRMED
+  CANCELLED
+  COMPLETED
+  NO_SHOW
+  EXPIRED
+}
+
+enum PaymentStatus {
+  PENDING
+  PAID
+  EXPIRED
+}
+
 model User {
-  id               String   @id @default(uuid())
+  id               String    @id @default(uuid())
   name             String
-  phone            String   @unique
+  phone            String    @unique
   passwordHash     String
-  role             Role     @default(PLAYER)
+  role             Role      @default(PLAYER)
   refreshTokenHash String?
-  createdAt        DateTime @default(now())
-  updatedAt        DateTime @updatedAt
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  venues   Venue[]
+  bookings Booking[]
+}
+
+model Venue {
+  id        String   @id @default(uuid())
+  ownerId   String
+  name      String
+  address   String
+  district  String
+  openTime  String   // "HH:mm", e.g. "06:00"
+  closeTime String   // "HH:mm", e.g. "22:00"
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  owner   User         @relation(fields: [ownerId], references: [id])
+  photos  VenuePhoto[]
+  pitches Pitch[]
+
+  @@index([district])
+  @@index([ownerId])
+}
+
+model VenuePhoto {
+  id        String   @id @default(uuid())
+  venueId   String
+  url       String
+  createdAt DateTime @default(now())
+
+  venue Venue @relation(fields: [venueId], references: [id], onDelete: Cascade)
+
+  @@index([venueId])
+}
+
+model Pitch {
+  id           String    @id @default(uuid())
+  venueId      String
+  name         String
+  type         PitchType
+  pricePerHour Decimal   @db.Decimal(10, 2)
+  isActive     Boolean   @default(true)
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  venue    Venue     @relation(fields: [venueId], references: [id], onDelete: Cascade)
+  bookings Booking[]
+
+  @@index([venueId])
+}
+
+model Booking {
+  id            String        @id @default(uuid())
+  pitchId       String
+  userId        String
+  startAt       DateTime      @db.Timestamptz
+  endAt         DateTime      @db.Timestamptz
+  totalPrice    Decimal       @db.Decimal(10, 2)
+  depositAmount Decimal       @db.Decimal(10, 2)
+  status        BookingStatus @default(PENDING)
+  holdExpiresAt DateTime      @db.Timestamptz
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+
+  pitch   Pitch    @relation(fields: [pitchId], references: [id])
+  user    User     @relation(fields: [userId], references: [id])
+  payment Payment?
+
+  @@index([pitchId, startAt])
+  @@index([userId, startAt])
+  @@index([status, holdExpiresAt])
+}
+
+model Payment {
+  id        String        @id @default(uuid())
+  bookingId String        @unique
+  amount    Decimal       @db.Decimal(10, 2)
+  qrString  String
+  status    PaymentStatus @default(PENDING)
+  paidAt    DateTime?     @db.Timestamptz
+  createdAt DateTime      @default(now())
+  updatedAt DateTime      @updatedAt
+
+  booking Booking @relation(fields: [bookingId], references: [id], onDelete: Cascade)
 }

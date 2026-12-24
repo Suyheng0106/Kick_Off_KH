@@ -7,7 +7,7 @@ Tick each step when done and write what you learned in your own words.
 - [x] 1.2 PostgreSQL with Docker Compose
 - [x] 1.3 Create NestJS app, understand modules / controllers / services
 - [x] 1.4 Prisma setup + first schema (User) + migration
-- [ ] 1.5 Full schema (Venue, Pitch, Booking, Payment) + seed data
+- [x] 1.5 Full schema (Venue, Pitch, Booking, Payment) + seed data
 - [ ] 1.6 Swagger docs
 - [ ] 1.7 Create Flutter app + folder structure
 - [ ] 1.8 Riverpod basics (compare with GetX) + go_router setup
@@ -73,3 +73,8 @@ Tick each step when done and write what you learned in your own words.
 - **Prisma** is a type-safe ORM: we define models in `prisma/schema.prisma`, generate SQL **migrations** (version-controlled database history), and get a generated TypeScript client (`@prisma/client`).
 - Marking `PrismaModule` with `@Global()` lets any feature module inject `PrismaService` without importing `PrismaModule` repeatedly.
 - `PrismaService` implements `OnModuleInit` / `OnModuleDestroy` so NestJS opens and closes the Postgres connection cleanly with the app lifecycle.
+
+### 1.5 Full schema (Venue, Pitch, Booking, Payment) + seed data
+- Modeled 1-to-many (`User -> Venue -> Pitch/VenuePhoto`, `Pitch -> Booking`) and 1-to-1 (`Booking -> Payment` via `@unique` on `bookingId`) relations plus indexes on hot query columns (`district`, `pitchId + startAt`, `status + holdExpiresAt`).
+- Used `@db.Decimal(10, 2)` for money (exact decimal precision, no floating-point rounding bugs) and `@db.Timestamptz` for booking timestamps (required for Postgres `tstzrange` exclusion constraint in Week 4).
+- Wrote an **idempotent** seed script (`prisma/seed.ts`) using `upsert` so running `npx prisma db seed` multiple times never creates duplicate rows.
