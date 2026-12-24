@@ -4,7 +4,7 @@ Tick each step when done and write what you learned in your own words.
 
 ## Week 1: Setup & Foundations
 - [x] 1.1 Monorepo structure + Git + `.gitignore`
-- [ ] 1.2 PostgreSQL with Docker Compose
+- [x] 1.2 PostgreSQL with Docker Compose
 - [ ] 1.3 Create NestJS app, understand modules / controllers / services
 - [ ] 1.4 Prisma setup + first schema (User) + migration
 - [ ] 1.5 Full schema (Venue, Pitch, Booking, Payment) + seed data
@@ -58,3 +58,8 @@ Tick each step when done and write what you learned in your own words.
 - A **monorepo** keeps both our backend (`apps/api`) and mobile app (`apps/mobile`) in one Git repository, making full-stack changes, CI, and portfolio browsing easier.
 - Git only tracks **files**, not empty directories — empty `.gitkeep` placeholder files let us commit the folder layout before generating the NestJS and Flutter apps.
 - A root `.gitignore` blocks OS junk (`.DS_Store`), generated build artifacts (`node_modules/`, `build/`), and secrets (`.env`) while keeping `.env.example` trackable via `!`.
+
+### 1.2 PostgreSQL with Docker Compose
+- **Docker Compose** defines infrastructure (our PostgreSQL 16 database) as code in `docker-compose.yml`, so anyone can spin up the exact same DB with `docker compose up -d`.
+- A **named volume** (`postgres_data`) persists database files outside the container so data survives restarts or container rebuilds.
+- A **healthcheck** (`pg_isready`) lets Docker verify Postgres is actually ready to accept connections, not just that the container started.
