@@ -1,0 +1,23 @@
+# OS files
+.DS_Store
+Thumbs.db
+
+# IDE / Editors
+.idea/
+.vscode/
+*.iml
+
+# Environment & Secrets (NEVER commit real secrets!)
+.env
+.env.*
+!.env.example
+
+# Node / NestJS (apps/api)
+node_modules/
+dist/
+coverage/
+*.log
+
+# Flutter / Dart (apps/mobile)
+.dart_tool/
+build/
