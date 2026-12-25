@@ -8,7 +8,7 @@ Tick each step when done and write what you learned in your own words.
 - [x] 1.3 Create NestJS app, understand modules / controllers / services
 - [x] 1.4 Prisma setup + first schema (User) + migration
 - [x] 1.5 Full schema (Venue, Pitch, Booking, Payment) + seed data
-- [ ] 1.6 Swagger docs
+- [x] 1.6 Swagger docs
 - [ ] 1.7 Create Flutter app + folder structure
 - [ ] 1.8 Riverpod basics (compare with GetX) + go_router setup
 - [ ] 1.9 Dio client connecting to the API
@@ -78,3 +78,8 @@ Tick each step when done and write what you learned in your own words.
 - Modeled 1-to-many (`User -> Venue -> Pitch/VenuePhoto`, `Pitch -> Booking`) and 1-to-1 (`Booking -> Payment` via `@unique` on `bookingId`) relations plus indexes on hot query columns (`district`, `pitchId + startAt`, `status + holdExpiresAt`).
 - Used `@db.Decimal(10, 2)` for money (exact decimal precision, no floating-point rounding bugs) and `@db.Timestamptz` for booking timestamps (required for Postgres `tstzrange` exclusion constraint in Week 4).
 - Wrote an **idempotent** seed script (`prisma/seed.ts`) using `upsert` so running `npx prisma db seed` multiple times never creates duplicate rows.
+
+### 1.6 Swagger docs
+- **OpenAPI / Swagger** auto-generates interactive API documentation at `/docs` directly from NestJS controllers and decorators (`@ApiTags`, `@ApiOperation`, `@ApiOkResponse`).
+- Calling `.addBearerAuth()` in `DocumentBuilder` adds an **Authorize** button to Swagger UI so we can test JWT-protected endpoints in the browser later.
+- Keeping docs inside code means documentation stays in sync with real endpoints instead of going stale.
