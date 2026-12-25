@@ -9,12 +9,12 @@ Tick each step when done and write what you learned in your own words.
 - [x] 1.4 Prisma setup + first schema (User) + migration
 - [x] 1.5 Full schema (Venue, Pitch, Booking, Payment) + seed data
 - [x] 1.6 Swagger docs
-- [ ] 1.7 Create Flutter app + folder structure
-- [ ] 1.8 Riverpod basics (compare with GetX) + go_router setup
-- [ ] 1.9 Dio client connecting to the API
+- [x] 1.7 Create Flutter app + folder structure
+- [x] 1.8 Riverpod basics (compare with GetX) + go_router setup
+- [x] 1.9 Dio client connecting to the API
 
 ## Week 2: Authentication
-- [ ] 2.1 Register endpoint (hash passwords with bcrypt)
+- [x] 2.1 Register endpoint (hash passwords with bcrypt)
 - [ ] 2.2 Login + JWT access/refresh tokens
 - [ ] 2.3 Guards: JwtAuthGuard + RolesGuard
 - [ ] 2.4 Flutter login/register UI + AuthController (AsyncNotifier)
@@ -83,3 +83,23 @@ Tick each step when done and write what you learned in your own words.
 - **OpenAPI / Swagger** auto-generates interactive API documentation at `/docs` directly from NestJS controllers and decorators (`@ApiTags`, `@ApiOperation`, `@ApiOkResponse`).
 - Calling `.addBearerAuth()` in `DocumentBuilder` adds an **Authorize** button to Swagger UI so we can test JWT-protected endpoints in the browser later.
 - Keeping docs inside code means documentation stays in sync with real endpoints instead of going stale.
+
+### 1.7 Create Flutter app + folder structure
+- Organized `apps/mobile/lib/` using **feature-first clean architecture**: `app/` (root widget, theme, router), `core/` (shared networking, storage, errors, widgets), and `features/` (each feature split into `data/`, `domain/`, `presentation/`).
+- Feature-first scales much better than layer-first (`models/`, `views/`, `controllers/` at root) because everything for one feature (e.g. `booking/`) lives together — just like NestJS modules on the backend.
+- Replaced Flutter's default counter app with a clean `KickOffApp` shell and Material 3 `AppTheme`.
+
+### 1.8 Riverpod basics (compare with GetX) + `go_router` setup
+- Wrapped the app root in `ProviderScope` (holds all Riverpod provider state) and switched `KickOffApp` to `ConsumerWidget` + `MaterialApp.router`.
+- Learned Riverpod vs GetX equivalents: `@riverpod` `Notifier` ≈ `GetxController`, `ConsumerWidget` + `ref.watch()` ≈ `Obx()`, `ref.read(provider.notifier)` ≈ `Get.find<Ctrl>()` inside callbacks, and `ProviderContainer` lets us unit-test controllers without widgets.
+- Exposed `GoRouter` via `@Riverpod(keepAlive: true)` (`appRouterProvider`) so we can later add auth & role redirects cleanly in Step 2.6.
+
+### 1.9 Dio client connecting to the API
+- Created a shared `@Riverpod(keepAlive: true)` `dioClientProvider` with timeouts, JSON headers, debug logging, and platform-aware base URL (`10.0.2.2` on Android emulator, `localhost` on iOS simulator, or `--dart-define=API_BASE_URL=...` for production).
+- Built an async `@riverpod` `apiHealth` provider calling `GET /health` and rendered its `loading` / `error` / `data` states cleanly with `AsyncValue.when(...)` and `ref.invalidate(...)` to retry.
+- Used `ProviderScope(overrides: [...])` in tests to mock `apiHealthProvider` without making real HTTP calls.
+
+### 2.1 Register endpoint (hash passwords with bcrypt)
+- Enabled NestJS global `ValidationPipe` (`whitelist`, `forbidNonWhitelisted`, `transform`) with `class-validator` DTOs (`RegisterDto`) so invalid or extra fields are rejected automatically with `400 Bad Request`.
+- Hashed passwords with `bcrypt.hash(password, 10)` (one-way salted hash — never store plaintext!) and used Prisma `select` so `passwordHash` is never returned in API responses.
+- Handled duplicate phone numbers cleanly with HTTP `409 Conflict` (both via pre-check and catching Postgres unique error `P2002` for race conditions).

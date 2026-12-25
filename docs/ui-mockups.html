@@ -1,0 +1,855 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KickOff KH — Interactive Mobile UI Mockups</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased p-4 sm:p-6">
+  <div class="max-w-6xl mx-auto space-y-5">
+    <!-- Top Header & Mode Filter -->
+    <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <div>
+        <div class="flex items-center gap-2">
+          <span class="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-[#16A34A] text-white font-bold text-sm">⚽</span>
+          <h1 class="text-base sm:text-lg font-bold">KickOff KH — Material 3 UI Mockups (11 Core Screens)</h1>
+        </div>
+        <p class="text-xs text-[var(--muted-foreground)] mt-1">
+          Seed color <code class="px-1.5 py-0.5 rounded bg-[var(--content)] text-[var(--code-foreground)]">#16A34A</code> · Font <code class="px-1.5 py-0.5 rounded bg-[var(--content)] text-[var(--code-foreground)]">Kantumruy Pro</code> (EN + ខ្មែរ) · Click buttons inside the phone or pick any screen below.
+        </p>
+      </div>
+      <div class="flex items-center gap-2">
+        <button id="filter-all" onclick="setRoleFilter('all')" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#16A34A] text-white">All (11)</button>
+        <button id="filter-player" onclick="setRoleFilter('player')" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[var(--content)] text-[var(--foreground)] border border-[var(--border)]">Player (7)</button>
+        <button id="filter-owner" onclick="setRoleFilter('owner')" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[var(--content)] text-[var(--foreground)] border border-[var(--border)]">Owner (4)</button>
+      </div>
+    </div>
+
+    <!-- Screen Selector Strip -->
+    <div id="screen-tabs" class="flex gap-2 overflow-x-auto pb-1"></div>
+
+    <!-- Main Layout: Phone Preview + Dev Spec Panel -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <!-- Phone Device Mockup -->
+      <div class="lg:col-span-5 flex justify-center">
+        <div class="w-[368px] max-w-full rounded-[38px] p-3 bg-[#0F172A] shadow-2xl border-4 border-[#1E293B]">
+          <!-- Phone Canvas (Light Mode M3 App UI) -->
+          <div class="w-full h-[720px] rounded-[28px] bg-[#F8FAFC] text-[#0F172A] overflow-hidden flex flex-col relative">
+            <!-- Android M3 Status Bar -->
+            <div class="h-9 px-5 flex items-center justify-between text-xs font-semibold text-[#475569] bg-white shrink-0">
+              <span>19:00</span>
+              <div class="w-16 h-3.5 rounded-full bg-[#0F172A]/10"></div>
+              <span>5G · 92%</span>
+            </div>
+            <!-- Dynamic Screen Mount -->
+            <div id="phone-body" class="flex-1 flex flex-col min-h-0 overflow-hidden"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Flutter + NestJS Spec Panel for Selected Screen -->
+      <div class="lg:col-span-7 space-y-4">
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-5 space-y-4">
+          <div class="flex items-start justify-between gap-3 border-b border-[var(--border)] pb-3">
+            <div>
+              <span id="spec-badge" class="inline-block px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[#DCFCE7] text-[#15803D]">PLAYER FLOW</span>
+              <h2 id="spec-title" class="text-lg font-bold mt-1">01 · Login / Register</h2>
+              <p id="spec-purpose" class="text-xs text-[var(--muted-foreground)] mt-0.5"></p>
+            </div>
+            <div class="flex gap-1.5 shrink-0">
+              <button onclick="stepScreen(-1)" class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] text-xs font-medium hover:bg-[var(--content)]">← Prev</button>
+              <button onclick="stepScreen(1)" class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] text-xs font-medium hover:bg-[var(--content)]">Next →</button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+            <div class="p-3.5 rounded-xl bg-[var(--content)] border border-[var(--border)] space-y-1.5">
+              <div class="font-bold text-[var(--foreground)]">📱 Flutter + Riverpod Providers</div>
+              <ul id="spec-riverpod" class="space-y-1 text-[var(--muted-foreground)] list-disc list-inside"></ul>
+            </div>
+            <div class="p-3.5 rounded-xl bg-[var(--content)] border border-[var(--border)] space-y-1.5">
+              <div class="font-bold text-[var(--foreground)]">⚙️ NestJS API Endpoints</div>
+              <ul id="spec-api" class="space-y-1 text-[var(--muted-foreground)] list-disc list-inside font-mono"></ul>
+            </div>
+          </div>
+
+          <div class="p-3.5 rounded-xl bg-[var(--content)] border border-[var(--border)] text-xs space-y-2">
+            <div class="font-bold">🎨 Design Tokens (Already saved in your Figma file)</div>
+            <div class="flex flex-wrap gap-2">
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border border-[var(--border)]"><span class="w-3 h-3 rounded-full bg-[#16A34A]"></span>Primary #16A34A</span>
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border border-[var(--border)]"><span class="w-3 h-3 rounded-full bg-[#DCFCE7] border border-[#16A34A]/30"></span>Container #DCFCE7</span>
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border border-[var(--border)]"><span class="w-3 h-3 rounded-full bg-[#D97706]"></span>Hold Timer #D97706</span>
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border border-[var(--border)]"><span class="w-3 h-3 rounded-full bg-[#DC2626]"></span>KHQR / Danger #DC2626</span>
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border border-[var(--border)]"><span class="w-3 h-3 rounded-full bg-[#F8FAFC] border border-slate-300"></span>Canvas #F8FAFC</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const SCREENS = [
+      {
+        id: "login",
+        num: "01",
+        role: "player",
+        title: "Login / Register",
+        purpose: "Single app entry with phone + password auth and role-aware redirect (Player vs Pitch Owner).",
+        riverpod: [
+          "AuthController (AsyncNotifier<User?>)",
+          "secureStorageProvider (access + refresh JWT)",
+          "goRouterProvider redirect guard"
+        ],
+        api: [
+          "POST /auth/login",
+          "POST /auth/register",
+          "GET /me"
+        ],
+        render: () => `
+          <div class="flex-1 overflow-y-auto p-5 flex flex-col justify-between bg-white">
+            <div class="space-y-5 mt-2">
+              <div class="flex items-center justify-between">
+                <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[#DCFCE7] text-[#15803D] font-bold text-xs">
+                  ⚽ KickOff KH
+                </div>
+                <span class="px-2.5 py-1 rounded-full bg-[#F1F5F9] text-[#475569] text-xs font-semibold">EN | ខ្មែរ</span>
+              </div>
+              <div>
+                <h2 class="text-2xl font-bold text-[#0F172A]">Welcome back!</h2>
+                <p class="text-xs text-[#15803D] font-semibold mt-0.5">កក់តារាងបាល់ទាត់ងាយស្រួល · Book pitches in seconds</p>
+              </div>
+
+              <!-- Role Switch Preview -->
+              <div class="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-[#F1F5F9] text-xs font-semibold">
+                <button class="py-2 rounded-lg bg-white text-[#0F172A] shadow-sm">⚽ Player</button>
+                <button onclick="goScreen('owner-venues')" class="py-2 rounded-lg text-[#475569]">🏟️ Pitch Owner</button>
+              </div>
+
+              <div class="space-y-3.5">
+                <div>
+                  <label class="text-xs font-semibold text-[#475569]">Phone Number</label>
+                  <div class="mt-1 h-11 px-3.5 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] flex items-center text-sm font-medium">+855 12 345 678</div>
+                </div>
+                <div>
+                  <label class="text-xs font-semibold text-[#475569]">Password</label>
+                  <div class="mt-1 h-11 px-3.5 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] flex items-center justify-between text-sm">
+                    <span>••••••••••</span>
+                    <span class="text-xs text-[#16A34A] font-semibold">Show</span>
+                  </div>
+                </div>
+              </div>
+
+              <button onclick="goScreen('venue-list')" class="w-full h-12 rounded-xl bg-[#16A34A] text-white font-semibold text-sm shadow-sm hover:bg-[#15803D]">
+                Sign In →
+              </button>
+            </div>
+
+            <div class="text-center text-xs text-[#475569] pt-4 border-t border-[#F1F5F9]">
+              New to KickOff KH? <span class="text-[#16A34A] font-bold">Create an account</span>
+            </div>
+          </div>
+        `
+      },
+      {
+        id: "venue-list",
+        num: "02",
+        role: "player",
+        title: "Venue List (Explore)",
+        purpose: "Browse Phnom Penh venues, search by name, and filter by district (Sen Sok, Toul Kork, BKK 1).",
+        riverpod: [
+          "selectedDistrictProvider (Notifier<String?>)",
+          "venueListProvider(district, query) (FutureProvider)",
+          "Pull-to-refresh via ref.invalidate()"
+        ],
+        api: [
+          "GET /venues?district=Sen+Sok&q="
+        ],
+        render: () => `
+          <div class="flex-1 overflow-y-auto p-4 space-y-3.5">
+            <div class="flex items-center justify-between">
+              <div>
+                <div class="text-xs text-[#475569]">📍 Phnom Penh</div>
+                <div class="text-lg font-bold text-[#0F172A]">Find a Pitch</div>
+              </div>
+              <span class="px-2.5 py-1 rounded-full bg-[#DCFCE7] text-[#15803D] text-xs font-bold">$1 ≈ 4,100 ៛</span>
+            </div>
+
+            <!-- Search Bar -->
+            <div class="h-10 px-3.5 rounded-xl bg-white border border-[#E2E8F0] flex items-center gap-2 text-xs text-[#94A3B8]">
+              <span>🔍</span><span>Search pitch or area (e.g. Sen Sok)...</span>
+            </div>
+
+            <!-- District Chips -->
+            <div class="flex gap-1.5 overflow-x-auto pb-0.5 text-xs font-semibold">
+              <span class="px-3 py-1.5 rounded-lg bg-[#DCFCE7] text-[#15803D] border border-[#16A34A] shrink-0">✓ All</span>
+              <span class="px-3 py-1.5 rounded-lg bg-white text-[#475569] border border-[#E2E8F0] shrink-0">Sen Sok</span>
+              <span class="px-3 py-1.5 rounded-lg bg-white text-[#475569] border border-[#E2E8F0] shrink-0">Toul Kork</span>
+              <span class="px-3 py-1.5 rounded-lg bg-white text-[#475569] border border-[#E2E8F0] shrink-0">BKK 1</span>
+            </div>
+
+            <!-- Venue Card 1 -->
+            <div onclick="goScreen('venue-detail')" class="cursor-pointer rounded-2xl bg-white border border-[#E2E8F0] overflow-hidden shadow-sm">
+              <div class="h-24 bg-[#14532D] px-4 flex items-center justify-between">
+                <svg width="88" height="56" viewBox="0 0 110 72" fill="none">
+                  <rect x="2" y="2" width="106" height="68" rx="6" fill="#16A34A" stroke="#DCFCE7" stroke-width="2"/>
+                  <line x1="55" y1="2" x2="55" y2="70" stroke="#DCFCE7" stroke-width="1.5"/>
+                  <circle cx="55" cy="36" r="12" stroke="#DCFCE7" stroke-width="1.5"/>
+                </svg>
+                <div class="bg-white rounded-lg px-2.5 py-1 text-right">
+                  <div class="text-xs font-bold text-[#15803D]">From $12/hr</div>
+                  <div class="text-xs text-[#475569]">49,200 ៛</div>
+                </div>
+              </div>
+              <div class="p-3.5 space-y-1">
+                <div class="flex items-center justify-between">
+                  <span class="font-bold text-sm">Sen Sok Turf Club</span>
+                  <span class="px-2 py-0.5 rounded-full bg-[#DCFCE7] text-[#15803D] text-xs font-semibold">4 slots tonight</span>
+                </div>
+                <div class="text-xs text-[#475569]">Sen Sok · Open 06:00 – 23:00</div>
+                <div class="text-xs font-semibold text-[#15803D]">5v5 · 7v7 Artificial Turf</div>
+              </div>
+            </div>
+
+            <!-- Venue Card 2 -->
+            <div onclick="goScreen('venue-detail')" class="cursor-pointer rounded-2xl bg-white border border-[#E2E8F0] overflow-hidden shadow-sm">
+              <div class="h-20 bg-[#15803D] px-4 flex items-center justify-between">
+                <span class="text-white text-xs font-semibold">🏟️ Indoor Futsal Court</span>
+                <div class="bg-white rounded-lg px-2.5 py-1 text-right">
+                  <div class="text-xs font-bold text-[#15803D]">From $15/hr</div>
+                </div>
+              </div>
+              <div class="p-3.5 space-y-1">
+                <div class="font-bold text-sm">Olympic Futsal Arena</div>
+                <div class="text-xs text-[#475569]">BKK 1 · Open 07:00 – 22:00</div>
+                <div class="text-xs font-semibold text-[#15803D]">5v5 Indoor · Parking & Shower</div>
+              </div>
+            </div>
+          </div>
+          ${playerBottomNav("explore")}
+        `
+      },
+      {
+        id: "venue-detail",
+        num: "03",
+        role: "player",
+        title: "Venue Detail",
+        purpose: "Inspect venue hours, address, amenities, and choose a specific pitch (5v5 or 7v7) to check slots.",
+        riverpod: [
+          "venueDetailProvider(venueId) (FutureProvider)",
+          "selectedPitchIdProvider (State/Notifier)"
+        ],
+        api: [
+          "GET /venues/:id"
+        ],
+        render: () => `
+          <div class="flex-1 overflow-y-auto">
+            <div class="h-32 bg-[#14532D] p-4 flex flex-col justify-between text-white">
+              <div class="flex justify-between items-center">
+                <button onclick="goScreen('venue-list')" class="px-2.5 py-1 rounded-lg bg-white/15 text-xs font-semibold">← Back</button>
+                <span class="px-2.5 py-1 rounded-full bg-[#16A34A] text-xs font-semibold">Verified Venue</span>
+              </div>
+              <div>
+                <h2 class="text-lg font-bold">Sen Sok Turf Club</h2>
+                <p class="text-xs text-[#DCFCE7]">St. 1986, Phnom Penh Thmey, Sen Sok</p>
+              </div>
+            </div>
+
+            <div class="p-4 space-y-4">
+              <div class="flex gap-2 text-xs">
+                <span class="px-2.5 py-1 rounded-lg bg-white border border-[#E2E8F0]">🕒 06:00 – 23:00</span>
+                <span class="px-2.5 py-1 rounded-lg bg-white border border-[#E2E8F0]">🅿️ Free Parking</span>
+                <span class="px-2.5 py-1 rounded-lg bg-white border border-[#E2E8F0]">💡 LED Lights</span>
+              </div>
+
+              <div class="space-y-2.5">
+                <div class="text-xs font-bold text-[#475569] uppercase tracking-wide">Select a Pitch</div>
+
+                <div class="p-3.5 rounded-2xl bg-[#F0FDF4] border-2 border-[#16A34A] flex items-center justify-between">
+                  <div>
+                    <div class="font-bold text-sm text-[#0F172A]">Pitch A · 5v5 Turf</div>
+                    <div class="text-xs text-[#475569]">50% deposit required ($6.00)</div>
+                  </div>
+                  <div class="text-right">
+                    <div class="text-sm font-bold text-[#15803D]">$12/hr</div>
+                    <div class="text-xs text-[#475569]">49,200 ៛</div>
+                  </div>
+                </div>
+
+                <div class="p-3.5 rounded-2xl bg-white border border-[#E2E8F0] flex items-center justify-between">
+                  <div>
+                    <div class="font-bold text-sm text-[#0F172A]">Pitch B · 7v7 Turf</div>
+                    <div class="text-xs text-[#475569]">50% deposit required ($9.00)</div>
+                  </div>
+                  <div class="text-right">
+                    <div class="text-sm font-bold text-[#0F172A]">$18/hr</div>
+                    <div class="text-xs text-[#475569]">73,800 ៛</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="p-4 bg-white border-t border-[#E2E8F0]">
+            <button onclick="goScreen('slot-picker')" class="w-full h-11 rounded-xl bg-[#16A34A] text-white font-semibold text-sm">
+              Check Available Slots →
+            </button>
+          </div>
+        `
+      },
+      {
+        id: "slot-picker",
+        num: "04",
+        role: "player",
+        title: "Slot Picker",
+        purpose: "View live hourly availability (Free, Selected, Held 10m, Booked) and create a 10-minute booking hold.",
+        riverpod: [
+          "pitchAvailabilityProvider(pitchId, date)",
+          "BookingController (AsyncNotifier) → handles 409 Conflict"
+        ],
+        api: [
+          "GET /pitches/:id/availability?date=2026-12-25",
+          "POST /bookings (Postgres exclusion constraint)"
+        ],
+        render: () => `
+          <div class="flex-1 overflow-y-auto p-4 space-y-3.5">
+            <div class="flex items-center gap-2">
+              <button onclick="goScreen('venue-detail')" class="px-2.5 py-1 rounded-lg bg-white border border-[#E2E8F0] text-xs font-semibold">←</button>
+              <div>
+                <div class="text-sm font-bold">Pitch A · 5v5 ($12/hr)</div>
+                <div class="text-xs text-[#475569]">Sen Sok Turf Club</div>
+              </div>
+            </div>
+
+            <!-- Date Strip -->
+            <div class="grid grid-cols-4 gap-1.5 text-center text-xs">
+              <div class="p-2 rounded-xl bg-white border border-[#E2E8F0] text-[#475569]"><div>Thu</div><div class="font-bold">24</div></div>
+              <div class="p-2 rounded-xl bg-[#16A34A] text-white"><div>Fri</div><div class="font-bold">25</div></div>
+              <div class="p-2 rounded-xl bg-white border border-[#E2E8F0] text-[#475569]"><div>Sat</div><div class="font-bold">26</div></div>
+              <div class="p-2 rounded-xl bg-white border border-[#E2E8F0] text-[#475569]"><div>Sun</div><div class="font-bold">27</div></div>
+            </div>
+
+            <!-- Legend -->
+            <div class="flex items-center justify-between text-xs text-[#475569] px-1">
+              <span>⬜ Free</span>
+              <span class="text-[#15803D] font-semibold">🟩 Selected</span>
+              <span class="text-[#D97706]">🟧 Held (10m)</span>
+              <span class="text-[#94A3B8]">⬛ Booked</span>
+            </div>
+
+            <!-- 2-col Slot Grid -->
+            <div class="grid grid-cols-2 gap-2.5 text-center">
+              <div class="p-3 rounded-xl bg-white border border-[#E2E8F0]">
+                <div class="text-xs font-bold">16:00 – 17:00</div>
+                <div class="text-xs text-[#15803D] font-semibold mt-0.5">$12 · Free</div>
+              </div>
+              <div class="p-3 rounded-xl bg-white border border-[#E2E8F0]">
+                <div class="text-xs font-bold">17:00 – 18:00</div>
+                <div class="text-xs text-[#15803D] font-semibold mt-0.5">$12 · Free</div>
+              </div>
+              <div class="p-3 rounded-xl bg-[#FFFBEB] border border-[#D97706]">
+                <div class="text-xs font-bold text-[#D97706]">18:00 – 19:00</div>
+                <div class="text-xs text-[#D97706] mt-0.5">Held (06:12)</div>
+              </div>
+              <div class="p-3 rounded-xl bg-[#16A34A] text-white shadow-sm">
+                <div class="text-xs font-bold">19:00 – 20:00</div>
+                <div class="text-xs mt-0.5">$12 · Selected ✓</div>
+              </div>
+              <div class="p-3 rounded-xl bg-[#F1F5F9] border border-[#E2E8F0] text-[#94A3B8]">
+                <div class="text-xs font-bold">20:00 – 21:00</div>
+                <div class="text-xs mt-0.5">Booked</div>
+              </div>
+              <div class="p-3 rounded-xl bg-white border border-[#E2E8F0]">
+                <div class="text-xs font-bold">21:00 – 22:00</div>
+                <div class="text-xs text-[#15803D] font-semibold mt-0.5">$12 · Free</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="p-4 bg-white border-t border-[#E2E8F0] space-y-2.5">
+            <div class="flex justify-between text-xs">
+              <span class="text-[#475569]">Deposit now (50%)</span>
+              <span class="font-bold text-[#0F172A]">$6.00 (24,600 ៛)</span>
+            </div>
+            <button onclick="goScreen('payment')" class="w-full h-11 rounded-xl bg-[#16A34A] text-white font-semibold text-sm">
+              Hold Slot & Pay Deposit →
+            </button>
+          </div>
+        `
+      },
+      {
+        id: "payment",
+        num: "05",
+        role: "player",
+        title: "Deposit Payment (KHQR Mock)",
+        purpose: "Show 10-minute hold countdown, KHQR card, 4-second polling stream, and demo Simulate Payment button.",
+        riverpod: [
+          "paymentStatusProvider(paymentId) (StreamProvider)",
+          "Countdown timer bound to holdExpiresAt"
+        ],
+        api: [
+          "GET /payments/:id/status",
+          "POST /payments/:id/mock-pay"
+        ],
+        render: () => `
+          <div class="flex-1 overflow-y-auto p-4 space-y-3.5">
+            <div class="flex items-center justify-between">
+              <button onclick="goScreen('slot-picker')" class="px-2.5 py-1 rounded-lg bg-white border border-[#E2E8F0] text-xs font-semibold">←</button>
+              <span class="text-sm font-bold">Pay Deposit</span>
+              <span class="px-2.5 py-1 rounded-full bg-[#FFFBEB] text-[#D97706] text-xs font-bold">⏱ 09:42</span>
+            </div>
+
+            <!-- KHQR Styled Card -->
+            <div class="rounded-2xl bg-white border border-[#E2E8F0] overflow-hidden shadow-sm">
+              <div class="bg-[#DC2626] text-white px-4 py-2.5 flex items-center justify-between">
+                <span class="font-bold text-sm tracking-wider">KHQR</span>
+                <span class="text-xs opacity-90">Bakong / Any Bank App</span>
+              </div>
+              <div class="p-4 text-center space-y-3">
+                <div>
+                  <div class="text-xs text-[#475569] uppercase">SEN SOK TURF CLUB</div>
+                  <div class="text-2xl font-bold text-[#0F172A] mt-0.5">$6.00</div>
+                  <div class="text-xs text-[#475569]">≈ 24,600 KHR · Pitch A (19:00–20:00)</div>
+                </div>
+
+                <!-- Crisp SVG QR -->
+                <div class="mx-auto w-36 h-36 p-2.5 rounded-xl border border-[#E2E8F0] bg-white flex items-center justify-center">
+                  <svg viewBox="0 0 100 100" class="w-full h-full">
+                    <rect x="5" y="5" width="28" height="28" fill="none" stroke="#0F172A" stroke-width="6"/>
+                    <rect x="13" y="13" width="12" height="12" fill="#0F172A"/>
+                    <rect x="67" y="5" width="28" height="28" fill="none" stroke="#0F172A" stroke-width="6"/>
+                    <rect x="75" y="13" width="12" height="12" fill="#0F172A"/>
+                    <rect x="5" y="67" width="28" height="28" fill="none" stroke="#0F172A" stroke-width="6"/>
+                    <rect x="13" y="75" width="12" height="12" fill="#0F172A"/>
+                    <rect x="42" y="12" width="10" height="10" fill="#0F172A"/>
+                    <rect x="42" y="30" width="16" height="10" fill="#0F172A"/>
+                    <rect x="44" y="44" width="12" height="12" rx="2" fill="#16A34A"/>
+                    <rect x="12" y="44" width="20" height="10" fill="#0F172A"/>
+                    <rect x="66" y="44" width="24" height="10" fill="#0F172A"/>
+                    <rect x="42" y="66" width="14" height="24" fill="#0F172A"/>
+                    <rect x="66" y="66" width="12" height="12" fill="#0F172A"/>
+                    <rect x="82" y="80" width="12" height="14" fill="#0F172A"/>
+                  </svg>
+                </div>
+
+                <div class="text-xs text-[#15803D] font-semibold">🔄 Waiting for payment confirmation...</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="p-4 bg-white border-t border-[#E2E8F0]">
+            <button onclick="goScreen('booking-success')" class="w-full h-11 rounded-xl bg-[#DCFCE7] text-[#15803D] border border-[#16A34A] font-bold text-xs">
+              ⚡ [Demo Mode] Simulate KHQR Paid →
+            </button>
+          </div>
+        `
+      },
+      {
+        id: "booking-success",
+        num: "06",
+        role: "player",
+        title: "Booking Confirmed",
+        purpose: "Receipt screen confirming deposit paid, booking code, and remaining balance due at the venue.",
+        riverpod: [
+          "Invalidates pitchAvailabilityProvider & myBookingsProvider"
+        ],
+        api: [
+          "GET /bookings/me?scope=upcoming"
+        ],
+        render: () => `
+          <div class="flex-1 overflow-y-auto p-5 flex flex-col justify-between">
+            <div class="text-center space-y-3 mt-3">
+              <div class="mx-auto w-14 h-14 rounded-full bg-[#DCFCE7] text-[#16A34A] flex items-center justify-center text-2xl font-bold">✓</div>
+              <div>
+                <h2 class="text-xl font-bold">Booking Confirmed!</h2>
+                <p class="text-xs text-[#15803D] font-semibold">កក់តារាងបានជោគជ័យ · See you on the pitch</p>
+              </div>
+
+              <div class="text-left rounded-2xl bg-white border border-[#E2E8F0] p-4 space-y-2.5 text-xs shadow-sm">
+                <div class="flex justify-between"><span class="text-[#475569]">Booking Ref</span><span class="font-bold">#KO-2409</span></div>
+                <div class="flex justify-between"><span class="text-[#475569]">Venue</span><span class="font-bold">Sen Sok Turf Club</span></div>
+                <div class="flex justify-between"><span class="text-[#475569]">Pitch</span><span class="font-bold">Pitch A · 5v5</span></div>
+                <div class="flex justify-between"><span class="text-[#475569]">Date & Time</span><span class="font-bold">Fri, 25 Dec · 19:00–20:00</span></div>
+                <div class="border-t border-[#F1F5F9] pt-2 flex justify-between"><span class="text-[#475569]">Deposit Paid</span><span class="font-bold text-[#15803D]">$6.00 (PAID)</span></div>
+                <div class="flex justify-between"><span class="text-[#475569]">Pay at Pitch</span><span class="font-bold">$6.00</span></div>
+              </div>
+            </div>
+
+            <div class="space-y-2">
+              <button onclick="goScreen('my-bookings')" class="w-full h-11 rounded-xl bg-[#16A34A] text-white font-semibold text-sm">View My Bookings</button>
+              <button onclick="goScreen('venue-list')" class="w-full h-10 rounded-xl bg-white border border-[#E2E8F0] text-[#0F172A] font-semibold text-xs">Back to Explore</button>
+            </div>
+          </div>
+        `
+      },
+      {
+        id: "my-bookings",
+        num: "07",
+        role: "player",
+        title: "My Bookings",
+        purpose: "Track upcoming and past bookings, resume pending holds, or cancel before deadline.",
+        riverpod: [
+          "myBookingsProvider(scope: 'upcoming' | 'past')",
+          "cancelBooking action on BookingController"
+        ],
+        api: [
+          "GET /bookings/me?scope=upcoming",
+          "PATCH /bookings/:id/cancel"
+        ],
+        render: () => `
+          <div class="flex-1 overflow-y-auto p-4 space-y-3.5">
+            <h2 class="text-lg font-bold">My Bookings</h2>
+
+            <div class="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-[#E2E8F0]/60 text-xs font-semibold">
+              <button class="py-1.5 rounded-lg bg-white shadow-sm">Upcoming (2)</button>
+              <button class="py-1.5 rounded-lg text-[#475569]">Past / Cancelled</button>
+            </div>
+
+            <!-- Confirmed Booking -->
+            <div class="p-3.5 rounded-2xl bg-white border border-[#E2E8F0] space-y-2.5 shadow-sm">
+              <div class="flex items-center justify-between">
+                <span class="px-2.5 py-0.5 rounded-full bg-[#DCFCE7] text-[#15803D] text-xs font-bold">CONFIRMED</span>
+                <span class="text-xs text-[#475569]">#KO-2409</span>
+              </div>
+              <div>
+                <div class="font-bold text-sm">Sen Sok Turf Club · Pitch A (5v5)</div>
+                <div class="text-xs text-[#475569] mt-0.5">Fri, 25 Dec · 19:00 – 20:00</div>
+              </div>
+              <div class="flex items-center justify-between pt-2 border-t border-[#F1F5F9]">
+                <span class="text-xs text-[#475569]">Paid $6.00 · Due $6.00</span>
+                <button class="px-3 py-1.5 rounded-lg border border-[#DC2626] text-[#DC2626] text-xs font-semibold">Cancel</button>
+              </div>
+            </div>
+
+            <!-- Pending Hold Booking -->
+            <div class="p-3.5 rounded-2xl bg-white border border-[#D97706] space-y-2.5">
+              <div class="flex items-center justify-between">
+                <span class="px-2.5 py-0.5 rounded-full bg-[#FFFBEB] text-[#D97706] text-xs font-bold">PENDING · 08:15 left</span>
+                <span class="text-xs text-[#475569]">#KO-2412</span>
+              </div>
+              <div>
+                <div class="font-bold text-sm">Olympic Futsal Arena · Court 1</div>
+                <div class="text-xs text-[#475569] mt-0.5">Sat, 26 Dec · 18:00 – 19:00</div>
+              </div>
+              <button onclick="goScreen('payment')" class="w-full py-2 rounded-lg bg-[#16A34A] text-white text-xs font-semibold">Pay $7.50 Deposit Now</button>
+            </div>
+          </div>
+          ${playerBottomNav("bookings")}
+        `
+      },
+      {
+        id: "owner-venues",
+        num: "08",
+        role: "owner",
+        title: "Owner — My Venues",
+        purpose: "Owner overview of today's booking count, monthly deposits, and managed pitch venues.",
+        riverpod: [
+          "ownerVenuesProvider (FutureProvider)",
+          "Role guard ensures user.role == Role.owner"
+        ],
+        api: [
+          "GET /owner/bookings?date=today",
+          "POST /owner/venues"
+        ],
+        render: () => `
+          <div class="flex-1 overflow-y-auto p-4 space-y-3.5">
+            <div class="flex items-center justify-between">
+              <div>
+                <span class="text-xs font-bold text-[#15803D]">🏟️ OWNER MODE</span>
+                <h2 class="text-lg font-bold">My Venues</h2>
+              </div>
+              <button onclick="goScreen('owner-edit-venue')" class="px-3 py-1.5 rounded-xl bg-[#16A34A] text-white text-xs font-semibold">+ Add Venue</button>
+            </div>
+
+            <!-- KPI Strip -->
+            <div class="grid grid-cols-2 gap-2.5">
+              <div class="p-3 rounded-2xl bg-white border border-[#E2E8F0]">
+                <div class="text-xs text-[#475569]">Today's Bookings</div>
+                <div class="text-lg font-bold text-[#0F172A] mt-0.5">8 Slots</div>
+              </div>
+              <div class="p-3 rounded-2xl bg-[#F0FDF4] border border-[#DCFCE7]">
+                <div class="text-xs text-[#15803D]">Deposits Today</div>
+                <div class="text-lg font-bold text-[#15803D] mt-0.5">$54.00</div>
+              </div>
+            </div>
+
+            <!-- Owner Venue Card -->
+            <div class="p-4 rounded-2xl bg-white border border-[#E2E8F0] space-y-3 shadow-sm">
+              <div class="flex justify-between items-start">
+                <div>
+                  <div class="font-bold text-sm">Sen Sok Turf Club</div>
+                  <div class="text-xs text-[#475569]">Sen Sok · 06:00 – 23:00</div>
+                </div>
+                <span class="px-2 py-0.5 rounded-full bg-[#DCFCE7] text-[#15803D] text-xs font-bold">Active</span>
+              </div>
+              <div class="text-xs text-[#475569]">2 Pitches: Pitch A (5v5 · $12/hr), Pitch B (7v7 · $18/hr)</div>
+              <div class="grid grid-cols-2 gap-2">
+                <button onclick="goScreen('owner-edit-venue')" class="py-2 rounded-xl border border-[#E2E8F0] text-xs font-semibold">Edit & Pitches</button>
+                <button onclick="goScreen('owner-day-bookings')" class="py-2 rounded-xl bg-[#DCFCE7] text-[#15803D] text-xs font-bold">Day Schedule →</button>
+              </div>
+            </div>
+          </div>
+          ${ownerBottomNav("venues")}
+        `
+      },
+      {
+        id: "owner-edit-venue",
+        num: "09",
+        role: "owner",
+        title: "Owner — Edit Venue & Pitches",
+        purpose: "Create/update venue info, upload Cloudinary photo, and set hourly USD rate per pitch.",
+        riverpod: [
+          "OwnerVenueFormController (AsyncNotifier)",
+          "ImagePicker + multipart Dio upload"
+        ],
+        api: [
+          "POST /owner/venues · PATCH /owner/venues/:id",
+          "POST /owner/venues/:id/photos",
+          "POST /owner/venues/:id/pitches"
+        ],
+        render: () => `
+          <div class="flex-1 overflow-y-auto p-4 space-y-3.5">
+            <div class="flex items-center gap-2">
+              <button onclick="goScreen('owner-venues')" class="px-2.5 py-1 rounded-lg bg-white border border-[#E2E8F0] text-xs font-semibold">←</button>
+              <span class="text-sm font-bold">Edit Venue & Pitches</span>
+            </div>
+
+            <div class="p-3 rounded-2xl border border-dashed border-[#16A34A] bg-[#F0FDF4] text-center text-xs text-[#15803D] font-semibold">
+              📷 Upload Venue Cover Photo (Cloudinary)
+            </div>
+
+            <div class="space-y-2.5 text-xs">
+              <div>
+                <label class="font-semibold text-[#475569]">Venue Name</label>
+                <div class="mt-1 h-10 px-3 rounded-xl bg-white border border-[#E2E8F0] flex items-center font-medium">Sen Sok Turf Club</div>
+              </div>
+              <div class="grid grid-cols-2 gap-2">
+                <div>
+                  <label class="font-semibold text-[#475569]">District</label>
+                  <div class="mt-1 h-10 px-3 rounded-xl bg-white border border-[#E2E8F0] flex items-center">Sen Sok ▾</div>
+                </div>
+                <div>
+                  <label class="font-semibold text-[#475569]">Open Hours</label>
+                  <div class="mt-1 h-10 px-3 rounded-xl bg-white border border-[#E2E8F0] flex items-center">06:00 – 23:00</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold text-[#475569] uppercase">Pitches (2)</span>
+                <span class="text-xs font-bold text-[#16A34A]">+ Add Pitch</span>
+              </div>
+              <div class="p-3 rounded-xl bg-white border border-[#E2E8F0] flex justify-between items-center text-xs">
+                <div><div class="font-bold">Pitch A</div><div class="text-[#475569]">FIVE (5v5) · Active</div></div>
+                <span class="font-bold text-[#15803D]">$12.00 / hr</span>
+              </div>
+              <div class="p-3 rounded-xl bg-white border border-[#E2E8F0] flex justify-between items-center text-xs">
+                <div><div class="font-bold">Pitch B</div><div class="text-[#475569]">SEVEN (7v7) · Active</div></div>
+                <span class="font-bold text-[#15803D]">$18.00 / hr</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="p-4 bg-white border-t border-[#E2E8F0]">
+            <button onclick="goScreen('owner-venues')" class="w-full h-11 rounded-xl bg-[#16A34A] text-white font-semibold text-sm">Save Changes</button>
+          </div>
+        `
+      },
+      {
+        id: "owner-day-bookings",
+        num: "10",
+        role: "owner",
+        title: "Owner — Day Bookings",
+        purpose: "Daily booking timeline filtered by date and pitch, replacing paper notebooks.",
+        riverpod: [
+          "ownerBookingsProvider(date) (FutureProvider)"
+        ],
+        api: [
+          "GET /owner/bookings?date=2026-12-25"
+        ],
+        render: () => `
+          <div class="flex-1 overflow-y-auto p-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <div>
+                <div class="text-xs text-[#475569]">Sen Sok Turf Club</div>
+                <h2 class="text-base font-bold">Fri, 25 Dec Schedule</h2>
+              </div>
+              <span class="px-2.5 py-1 rounded-lg bg-white border border-[#E2E8F0] text-xs font-semibold">📅 Pick Date</span>
+            </div>
+
+            <div class="flex gap-1.5 text-xs font-semibold">
+              <span class="px-2.5 py-1 rounded-lg bg-[#DCFCE7] text-[#15803D]">All Pitches</span>
+              <span class="px-2.5 py-1 rounded-lg bg-white border border-[#E2E8F0] text-[#475569]">Pitch A</span>
+              <span class="px-2.5 py-1 rounded-lg bg-white border border-[#E2E8F0] text-[#475569]">Pitch B</span>
+            </div>
+
+            <!-- Timeline Items -->
+            <div class="p-3 rounded-xl bg-white border border-[#E2E8F0] flex justify-between items-center text-xs">
+              <div>
+                <div class="font-bold">17:00 – 18:00 · Pitch A</div>
+                <div class="text-[#475569]">Sokha Chan · +855 12 220 119</div>
+              </div>
+              <span class="px-2 py-0.5 rounded-full bg-[#F1F5F9] text-[#475569] font-bold">COMPLETED</span>
+            </div>
+
+            <div class="p-3 rounded-xl bg-[#FFFBEB] border border-[#D97706] flex justify-between items-center text-xs">
+              <div>
+                <div class="font-bold">18:00 – 19:00 · Pitch A</div>
+                <div class="text-[#D97706]">Dara Pich · Paying deposit...</div>
+              </div>
+              <span class="px-2 py-0.5 rounded-full bg-white text-[#D97706] font-bold">HELD</span>
+            </div>
+
+            <div onclick="goScreen('owner-booking-detail')" class="cursor-pointer p-3 rounded-xl bg-white border-2 border-[#16A34A] flex justify-between items-center text-xs shadow-sm">
+              <div>
+                <div class="font-bold">19:00 – 20:00 · Pitch A</div>
+                <div class="text-[#475569]">Virak Lim · Paid $6.00 deposit</div>
+              </div>
+              <span class="px-2 py-0.5 rounded-full bg-[#DCFCE7] text-[#15803D] font-bold">CONFIRMED →</span>
+            </div>
+          </div>
+          ${ownerBottomNav("schedule")}
+        `
+      },
+      {
+        id: "owner-booking-detail",
+        num: "11",
+        role: "owner",
+        title: "Owner — Booking Detail & Action",
+        purpose: "Inspect player phone, deposit paid, balance to collect, and mark Completed or No-Show.",
+        riverpod: [
+          "updateBookingStatus(bookingId, COMPLETED | NO_SHOW)"
+        ],
+        api: [
+          "PATCH /owner/bookings/:id/status"
+        ],
+        render: () => `
+          <div class="flex-1 overflow-y-auto p-4 space-y-3.5">
+            <div class="flex items-center justify-between">
+              <button onclick="goScreen('owner-day-bookings')" class="px-2.5 py-1 rounded-lg bg-white border border-[#E2E8F0] text-xs font-semibold">←</button>
+              <span class="text-sm font-bold">Booking #KO-2409</span>
+              <span class="px-2.5 py-0.5 rounded-full bg-[#DCFCE7] text-[#15803D] text-xs font-bold">CONFIRMED</span>
+            </div>
+
+            <div class="p-4 rounded-2xl bg-white border border-[#E2E8F0] space-y-2.5 text-xs">
+              <div class="font-bold text-sm text-[#0F172A]">👤 Virak Lim</div>
+              <div class="flex items-center justify-between text-[#475569]">
+                <span>Phone: +855 12 889 102</span>
+                <span class="px-2.5 py-1 rounded-lg bg-[#DCFCE7] text-[#15803D] font-bold">📞 Call Player</span>
+              </div>
+            </div>
+
+            <div class="p-4 rounded-2xl bg-white border border-[#E2E8F0] space-y-2 text-xs">
+              <div class="flex justify-between"><span class="text-[#475569]">Pitch</span><span class="font-bold">Pitch A (5v5)</span></div>
+              <div class="flex justify-between"><span class="text-[#475569]">Slot</span><span class="font-bold">Fri, 25 Dec · 19:00–20:00</span></div>
+              <div class="flex justify-between"><span class="text-[#475569]">Total Price</span><span class="font-bold">$12.00 (49,200 ៛)</span></div>
+              <div class="flex justify-between"><span class="text-[#475569]">KHQR Deposit</span><span class="font-bold text-[#15803D]">$6.00 Paid</span></div>
+              <div class="border-t border-[#F1F5F9] pt-2 flex justify-between text-sm"><span class="font-semibold">Collect at Venue</span><span class="font-bold text-[#0F172A]">$6.00</span></div>
+            </div>
+
+            <div class="space-y-2 pt-1">
+              <button onclick="goScreen('owner-day-bookings')" class="w-full h-11 rounded-xl bg-[#16A34A] text-white font-semibold text-xs">
+                ✓ Mark Played & Completed
+              </button>
+              <button onclick="goScreen('owner-day-bookings')" class="w-full h-10 rounded-xl bg-[#FEF2F2] border border-[#DC2626] text-[#DC2626] font-semibold text-xs">
+                ✕ Mark Player No-Show
+              </button>
+            </div>
+          </div>
+        `
+      }
+    ];
+
+    function playerBottomNav(active) {
+      const item = (key, icon, label, target) => `
+        <button onclick="goScreen('${target}')" class="flex flex-col items-center gap-0.5 text-xs">
+          <span class="px-4 py-0.5 rounded-full ${active === key ? 'bg-[#DCFCE7] text-[#15803D] font-bold' : 'text-[#475569]'}">${icon}</span>
+          <span class="${active === key ? 'text-[#15803D] font-bold' : 'text-[#475569]'}">${label}</span>
+        </button>
+      `;
+      return `
+        <div class="h-16 bg-white border-t border-[#E2E8F0] px-6 flex items-center justify-between shrink-0">
+          ${item("explore", "⚽", "Explore", "venue-list")}
+          ${item("bookings", "📅", "Bookings", "my-bookings")}
+          ${item("profile", "👤", "Account", "login")}
+        </div>
+      `;
+    }
+
+    function ownerBottomNav(active) {
+      const item = (key, icon, label, target) => `
+        <button onclick="goScreen('${target}')" class="flex flex-col items-center gap-0.5 text-xs">
+          <span class="px-4 py-0.5 rounded-full ${active === key ? 'bg-[#DCFCE7] text-[#15803D] font-bold' : 'text-[#475569]'}">${icon}</span>
+          <span class="${active === key ? 'text-[#15803D] font-bold' : 'text-[#475569]'}">${label}</span>
+        </button>
+      `;
+      return `
+        <div class="h-16 bg-white border-t border-[#E2E8F0] px-6 flex items-center justify-between shrink-0">
+          ${item("schedule", "📋", "Schedule", "owner-day-bookings")}
+          ${item("venues", "🏟️", "My Venues", "owner-venues")}
+          ${item("profile", "🔄", "Player Mode", "venue-list")}
+        </div>
+      `;
+    }
+
+    let currentIndex = 0;
+    let roleFilter = "all";
+
+    function setRoleFilter(role) {
+      roleFilter = role;
+      ["all", "player", "owner"].forEach(r => {
+        const btn = document.getElementById("filter-" + r);
+        btn.className = r === role
+          ? "px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#16A34A] text-white"
+          : "px-3 py-1.5 rounded-lg text-xs font-semibold bg-[var(--content)] text-[var(--foreground)] border border-[var(--border)]";
+      });
+      const visible = SCREENS.map((s, idx) => ({ s, idx })).filter(x => role === "all" || x.s.role === role);
+      if (!visible.some(x => x.idx === currentIndex)) {
+        currentIndex = visible[0].idx;
+      }
+      renderAll();
+    }
+
+    function goScreen(id) {
+      const idx = SCREENS.findIndex(s => s.id === id);
+      if (idx !== -1) {
+        currentIndex = idx;
+        renderAll();
+      }
+    }
+
+    function stepScreen(delta) {
+      currentIndex = (currentIndex + delta + SCREENS.length) % SCREENS.length;
+      renderAll();
+    }
+
+    function renderAll() {
+      const tabs = document.getElementById("screen-tabs");
+      tabs.innerHTML = SCREENS.map((s, idx) => {
+        if (roleFilter !== "all" && s.role !== roleFilter) return "";
+        const active = idx === currentIndex;
+        return `<button onclick="goScreen('${s.id}')" class="px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap border transition ${
+          active
+            ? "bg-[#16A34A] text-white border-[#16A34A]"
+            : "bg-[var(--card)] text-[var(--foreground)] border-[var(--border)] hover:bg-[var(--content)]"
+        }">${s.num} · ${s.title}</button>`;
+      }).join("");
+
+      const cur = SCREENS[currentIndex];
+      document.getElementById("phone-body").innerHTML = cur.render();
+      const badge = document.getElementById("spec-badge");
+      badge.textContent = cur.role === "player" ? "PLAYER FLOW" : "OWNER MODE";
+      badge.className = cur.role === "player"
+        ? "inline-block px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[#DCFCE7] text-[#15803D]"
+        : "inline-block px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[#EFF6FF] text-[#2563EB]";
+      document.getElementById("spec-title").textContent = `${cur.num} · ${cur.title}`;
+      document.getElementById("spec-purpose").textContent = cur.purpose;
+      document.getElementById("spec-riverpod").innerHTML = cur.riverpod.map(i => `<li>${i}</li>`).join("");
+      document.getElementById("spec-api").innerHTML = cur.api.map(i => `<li>${i}</li>`).join("");
+    }
+
+    renderAll();
+  </script>
+</body>
+</html>
