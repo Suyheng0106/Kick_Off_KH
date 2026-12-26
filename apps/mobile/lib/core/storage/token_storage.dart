@@ -1,6 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
+/// Stores JWT tokens in encrypted OS storage (iOS Keychain / Android Keystore)
+/// instead of plaintext SharedPreferences.
+/// Wrapped in a class so unit tests can override it with an in-memory fake.
 class TokenStorage {
   TokenStorage([FlutterSecureStorage? storage])
       : _storage = storage ?? const FlutterSecureStorage();
@@ -10,6 +13,7 @@ class TokenStorage {
 
   final FlutterSecureStorage _storage;
 
+  /// Saves both tokens in parallel after login, register, or token refresh.
   Future<void> saveTokens({
     required String accessToken,
     required String refreshToken,
@@ -24,6 +28,7 @@ class TokenStorage {
 
   Future<String?> getRefreshToken() => _storage.read(key: _refreshTokenKey);
 
+  /// Wipes both tokens on logout or when refresh fails.
   Future<void> clearTokens() async {
     await Future.wait([
       _storage.delete(key: _accessTokenKey),

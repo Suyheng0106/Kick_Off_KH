@@ -2,12 +2,19 @@ import 'package:dio/dio.dart';
 import 'package:kickoff_kh/core/network/api_endpoints.dart';
 import 'package:kickoff_kh/core/storage/token_storage.dart';
 
+/// Automatically handles JWT auth on every Dio request:
+/// 1. Attaches `Authorization: Bearer <accessToken>` before sending.
+/// 2. Catches 401 errors, refreshes the token once, and retries the request.
+///
+/// Extends [QueuedInterceptor] so parallel 401s wait in line instead of
+/// calling `/auth/refresh` multiple times at once.
 class AuthInterceptor extends QueuedInterceptor {
   AuthInterceptor({
     required Dio dio,
     required TokenStorage tokenStorage,
   })  : _dio = dio,
         _tokenStorage = tokenStorage,
+        // Plain Dio without AuthInterceptor so `/auth/refresh` never loops on 401
         _refreshDio = Dio(
           BaseOptions(
             baseUrl: dio.options.baseUrl,
@@ -34,6 +41,7 @@ class AuthInterceptor extends QueuedInterceptor {
     RequestOptions options,
     RequestInterceptorHandler handler,
   ) async {
+    // Attach access token to every protected request (skip login/register/refresh)
     if (!_isAuthRoute(options.path)) {
       final accessToken = await _tokenStorage.getAccessToken();
       if (accessToken != null && accessToken.isNotEmpty) {
@@ -52,6 +60,7 @@ class AuthInterceptor extends QueuedInterceptor {
     final requestOptions = err.requestOptions;
     final alreadyRetried = requestOptions.extra[_retriedKey] == true;
 
+    // Only refresh on a first-time 401 from a non-auth route
     if (statusCode != 401 ||
         alreadyRetried ||
         _isAuthRoute(requestOptions.path)) {
@@ -59,7 +68,7 @@ class AuthInterceptor extends QueuedInterceptor {
     }
 
     try {
-      // If a previous queued request already refreshed the token, reuse it
+      // Check if an earlier queued request already saved a newer access token
       final failedHeader = requestOptions.headers['Authorization'];
       var newAccessToken = await _tokenStorage.getAccessToken();
 
@@ -69,7 +78,7 @@ class AuthInterceptor extends QueuedInterceptor {
           return handler.next(err);
         }
 
-        // Use a separate Dio instance without AuthInterceptor to avoid loops
+        // Exchange refresh token for a fresh token pair
         final refreshResponse = await _refreshDio.post<Map<String, dynamic>>(
           ApiEndpoints.refresh,
           data: {'refreshToken': refreshToken},
@@ -84,20 +93,22 @@ class AuthInterceptor extends QueuedInterceptor {
           return handler.next(err);
         }
 
+        // Save rotated tokens for future requests
         await _tokenStorage.saveTokens(
           accessToken: newAccessToken,
           refreshToken: newRefreshToken,
         );
       }
 
-      // Retry the original request with the fresh access token
+      // Put the fresh token on the failed request and retry it once
       requestOptions.headers['Authorization'] = 'Bearer $newAccessToken';
       requestOptions.extra[_retriedKey] = true;
 
       final retryResponse = await _dio.fetch<dynamic>(requestOptions);
+      // Return the successful retry response so the caller never sees the 401
       return handler.resolve(retryResponse);
     } on DioException {
-      // Refresh token expired or revoked: clear stored tokens
+      // Refresh token is also expired/invalid: wipe local tokens so user logs in again
       await _tokenStorage.clearTokens();
       return handler.next(err);
     }

@@ -22,7 +22,7 @@ Tick each step when done and write what you learned in your own words.
 - [ ] 2.6 go_router auth + role redirect
 
 ## Week 3: Venues & Availability
-- [ ] 3.1 Venues & pitches CRUD (owner)
+- [x] 3.1 Venues & pitches CRUD (owner)
 - [ ] 3.2 Photo upload (Cloudinary)
 - [ ] 3.3 Availability endpoint
 - [ ] 3.4 Venue list + filter UI
@@ -118,3 +118,8 @@ Tick each step when done and write what you learned in your own words.
 - Wrapped `flutter_secure_storage` in `TokenStorage` (stores JWTs in iOS Keychain / Android Keystore — never `SharedPreferences`!) so it's easy to mock in tests.
 - Built `AuthInterceptor` extending Dio's `QueuedInterceptor`: attaches `Authorization: Bearer <token>`, catches `401`, refreshes once via a separate plain `Dio` instance (avoiding infinite loops and concurrent rotation races), saves rotated tokens, and retries the failed request transparently.
 - Wired `AuthController` to persist tokens on `login`/`register`, clear them on `logout`, and auto-restore the user via `GET /me` on app startup.
+
+### 3.1 Venues & pitches CRUD
+- Built public endpoints (`GET /venues?district=&q=`, `GET /venues/:id`) with case-insensitive filtering and `include` for photos & active pitches, plus owner CRUD (`GET/POST/PATCH /owner/venues`, `POST /owner/venues/:venueId/pitches`, `PATCH /owner/pitches/:id`).
+- Enforced **two layers of authorization**: `RolesGuard` (`@Roles(Role.OWNER)`) at the route level AND **resource ownership checks** (`venue.ownerId !== ownerId` -> `403 Forbidden`) in the service so one owner can never modify another owner's venue or pitch (prevents IDOR).
+- Used `@nestjs/swagger`'s `PartialType(CreateVenueDto)` to reuse validation and Swagger decorators on PATCH DTOs without duplicating code.

@@ -1,18 +1,22 @@
+/// Matches the `Role` enum in our NestJS/Prisma backend (`PLAYER` | `OWNER`).
 enum UserRole {
   player,
   owner;
 
+  /// Converts Dart enum to the uppercase string expected by the API.
   String get apiValue => switch (this) {
         UserRole.player => 'PLAYER',
         UserRole.owner => 'OWNER',
       };
 
+  /// Parses API role strings safely into a compile-time-checked enum.
   static UserRole fromApi(String value) => switch (value.toUpperCase()) {
         'OWNER' => UserRole.owner,
         _ => UserRole.player,
       };
 }
 
+/// Immutable model representing the currently authenticated user.
 class AuthUser {
   const AuthUser({
     required this.id,
@@ -45,6 +49,7 @@ class AuthUser {
   }
 }
 
+/// Payload returned by both `POST /auth/register` and `POST /auth/login`.
 class AuthResponse {
   const AuthResponse({
     required this.user,
