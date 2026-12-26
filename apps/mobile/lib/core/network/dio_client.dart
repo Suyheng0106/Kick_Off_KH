@@ -1,8 +1,8 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
-import 'package:riverpod_annotation/riverpod_annotation.dart';
-
-part 'dio_client.g.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:kickoff_kh/core/network/auth_interceptor.dart';
+import 'package:kickoff_kh/core/storage/token_storage.dart';
 
 String resolveApiBaseUrl() {
   const fromEnv = String.fromEnvironment('API_BASE_URL');
@@ -15,8 +15,9 @@ String resolveApiBaseUrl() {
   return 'http://localhost:3000';
 }
 
-@Riverpod(keepAlive: true)
-Dio dioClient(Ref ref) {
+final dioClientProvider = Provider<Dio>((ref) {
+  final tokenStorage = ref.watch(tokenStorageProvider);
+
   final dio = Dio(
     BaseOptions(
       baseUrl: resolveApiBaseUrl(),
@@ -29,6 +30,10 @@ Dio dioClient(Ref ref) {
     ),
   );
 
+  dio.interceptors.add(
+    AuthInterceptor(dio: dio, tokenStorage: tokenStorage),
+  );
+
   if (kDebugMode) {
     dio.interceptors.add(
       LogInterceptor(
@@ -39,4 +44,4 @@ Dio dioClient(Ref ref) {
   }
 
   return dio;
-}
+});

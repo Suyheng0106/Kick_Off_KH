@@ -15,10 +15,10 @@ Tick each step when done and write what you learned in your own words.
 
 ## Week 2: Authentication
 - [x] 2.1 Register endpoint (hash passwords with bcrypt)
-- [ ] 2.2 Login + JWT access/refresh tokens
-- [ ] 2.3 Guards: JwtAuthGuard + RolesGuard
-- [ ] 2.4 Flutter login/register UI + AuthController (AsyncNotifier)
-- [ ] 2.5 Secure token storage + Dio refresh interceptor
+- [x] 2.2 Login + JWT access/refresh tokens
+- [x] 2.3 Guards: JwtAuthGuard + RolesGuard
+- [ ] 2.4 Flutter login/register UI + AuthController (AsyncNotifier) *(AuthModels, AuthRepository, AuthController done; UI screens paused until Figma is ready)*
+- [x] 2.5 Secure token storage + Dio refresh interceptor
 - [ ] 2.6 go_router auth + role redirect
 
 ## Week 3: Venues & Availability
@@ -103,3 +103,18 @@ Tick each step when done and write what you learned in your own words.
 - Enabled NestJS global `ValidationPipe` (`whitelist`, `forbidNonWhitelisted`, `transform`) with `class-validator` DTOs (`RegisterDto`) so invalid or extra fields are rejected automatically with `400 Bad Request`.
 - Hashed passwords with `bcrypt.hash(password, 10)` (one-way salted hash — never store plaintext!) and used Prisma `select` so `passwordHash` is never returned in API responses.
 - Handled duplicate phone numbers cleanly with HTTP `409 Conflict` (both via pre-check and catching Postgres unique error `P2002` for race conditions).
+
+### 2.2 Login + JWT access/refresh tokens
+- Built `POST /auth/login` and `POST /auth/refresh` (and updated `register` to immediately issue tokens) using `@nestjs/jwt` with **separate secrets** for short-lived `accessToken` (`15m`) and long-lived `refreshToken` (`7d`).
+- Stored only a **hashed** refresh token (`SHA-256` -> `bcrypt`) in `User.refreshTokenHash` so even a DB leak can't forge sessions (and pre-hashing with SHA-256 avoids bcrypt's 72-byte truncation on long JWT strings!).
+- Implemented **refresh token rotation**: every `/auth/refresh` call issues a brand-new token pair and overwrites `refreshTokenHash` in Postgres.
+
+### 2.3 Guards: `JwtAuthGuard` + `RolesGuard`
+- Configured Passport's `JwtStrategy` to read `Authorization: Bearer <token>`, verify the `JWT_ACCESS_SECRET` signature & expiration, and attach `{ id, phone, role }` to `request.user`.
+- Built reusable `JwtAuthGuard` (returns `401 Unauthorized` if not logged in), `@Roles(...)` + `RolesGuard` (returns `403 Forbidden` if role doesn't match), and `@CurrentUser()` parameter decorator.
+- Added protected `GET /me` endpoint with `@ApiBearerAuth()` so authenticated players/owners can fetch their profile (and test JWT auth right in Swagger UI!).
+
+### 2.5 Secure token storage + Dio refresh interceptor
+- Wrapped `flutter_secure_storage` in `TokenStorage` (stores JWTs in iOS Keychain / Android Keystore — never `SharedPreferences`!) so it's easy to mock in tests.
+- Built `AuthInterceptor` extending Dio's `QueuedInterceptor`: attaches `Authorization: Bearer <token>`, catches `401`, refreshes once via a separate plain `Dio` instance (avoiding infinite loops and concurrent rotation races), saves rotated tokens, and retries the failed request transparently.
+- Wired `AuthController` to persist tokens on `login`/`register`, clear them on `logout`, and auto-restore the user via `GET /me` on app startup.

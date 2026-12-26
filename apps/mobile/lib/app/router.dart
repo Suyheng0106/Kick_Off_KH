@@ -4,17 +4,13 @@ import 'package:go_router/go_router.dart';
 import 'package:kickoff_kh/app/theme.dart';
 import 'package:kickoff_kh/core/network/health_provider.dart';
 import 'package:kickoff_kh/features/venues/presentation/district_filter_provider.dart';
-import 'package:riverpod_annotation/riverpod_annotation.dart';
-
-part 'router.g.dart';
 
 class AppRoutes {
   static const venues = '/venues';
   static const login = '/login';
 }
 
-@Riverpod(keepAlive: true)
-GoRouter appRouter(Ref ref) {
+final appRouterProvider = Provider<GoRouter>((ref) {
   return GoRouter(
     initialLocation: AppRoutes.venues,
     routes: [
@@ -28,7 +24,7 @@ GoRouter appRouter(Ref ref) {
       ),
     ],
   );
-}
+});
 
 class _VenuesPlaceholderScreen extends ConsumerWidget {
   const _VenuesPlaceholderScreen();
