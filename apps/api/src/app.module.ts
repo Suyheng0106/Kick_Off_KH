@@ -3,6 +3,7 @@ import { ConfigModule } from '@nestjs/config';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { AuthModule } from './auth/auth.module';
+import { BookingsModule } from './bookings/bookings.module';
 import { PitchesModule } from './pitches/pitches.module';
 import { PrismaModule } from './prisma/prisma.module';
 import { UsersModule } from './users/users.module';
@@ -16,6 +17,7 @@ import { VenuesModule } from './venues/venues.module';
     UsersModule,
     VenuesModule,
     PitchesModule,
+    BookingsModule,
   ],
   controllers: [AppController],
   providers: [AppService],

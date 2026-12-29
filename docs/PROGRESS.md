@@ -29,7 +29,7 @@ Tick each step when done and write what you learned in your own words.
 - [ ] 3.5 Venue detail + slot picker UI
 
 ## Week 4: Booking & Payment ⭐
-- [ ] 4.1 Booking endpoint
+- [x] 4.1 Booking endpoint
 - [ ] 4.2 Exclusion constraint (custom SQL migration) + 409 handling
 - [ ] 4.3 Mock payment provider
 - [ ] 4.4 Expire-holds cron job
@@ -133,3 +133,8 @@ Tick each step when done and write what you learned in your own words.
 - Built public `GET /pitches/:id/availability?date=YYYY-MM-DD`, generating 1-hour slots in **Cambodia time (`UTC+7`)** from `venue.openTime` to `venue.closeTime` while returning standard UTC ISO timestamps (`startAt` / `endAt`) for booking.
 - Used the half-open interval overlap check (`slotStart < booking.endAt && slotEnd > booking.startAt`) so back-to-back bookings (`18:00-19:00` and `19:00-20:00`) never conflict.
 - Filtered active holds accurately (`status = CONFIRMED` OR `status = PENDING AND holdExpiresAt > now`) and marked elapsed slots as `PAST` so the slot picker is accurate to the second.
+
+### 4.1 Booking endpoint
+- Built `BookingsModule` (Player-only via class-level `@UseGuards(JwtAuthGuard, RolesGuard)` + `@Roles(Role.PLAYER)`): `POST /bookings`, `GET /bookings/me?scope=upcoming|past`, and `PATCH /bookings/:id/cancel`.
+- Calculated `totalPrice`, 30% `depositAmount`, and 10-minute `holdExpiresAt` strictly **on the server** from `pitch.pricePerHour` (never trusting client prices) and validated whole-hour slots within Cambodia-time venue hours.
+- Enforced booking ownership on cancel (`403`) plus a 2-hour cancellation deadline for `CONFIRMED` bookings (`400`).

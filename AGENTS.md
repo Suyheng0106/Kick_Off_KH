@@ -25,11 +25,12 @@ The full project plan is in `docs/PROJECT_PLAN.md`. Learning progress is tracked
 10. **Language.** Use simple, clear English. Avoid unexplained jargon.
 
 ## Tech stack (do not change without asking)
-- Mobile: Flutter, Riverpod (with code generation), go_router, dio, freezed, json_serializable, flutter_secure_storage
+- Mobile: Flutter, Riverpod (manual providers, no codegen/`.g.dart`), go_router, dio, flutter_secure_storage
 - Backend: NestJS (TypeScript), Prisma, PostgreSQL (Docker), JWT auth, @nestjs/schedule, Swagger
 - Monorepo: `apps/api` (NestJS) and `apps/mobile` (Flutter)
 
 ## Conventions
 - Commit after each finished step with a clear message (e.g. `feat(api): add auth register endpoint`). Remind me to commit.
-- Flutter: feature-first clean architecture (`data` / `domain` / `presentation`).
+- Always add concise, useful "why" comments on non-obvious code.
+- Flutter: feature-first architecture (`data/` for repos, `domain/` for models, `providers/` for Riverpod controllers, `presentation/` for pure UI screens), plus `core/network/{dio_client, api_endpoints, api_exception}.dart`. Let the user write Flutter features with guidance and senior-dev review unless they ask the agent to write it.
 - NestJS: one module per feature (`auth`, `venues`, `pitches`, `bookings`, `payments`, ...).
