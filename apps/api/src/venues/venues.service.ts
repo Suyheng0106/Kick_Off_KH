@@ -6,13 +6,17 @@ import {
 } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
+import { UploadsService } from '../uploads/uploads.service';
 import { CreateVenueDto } from './dto/create-venue.dto';
 import { QueryVenuesDto } from './dto/query-venues.dto';
 import { UpdateVenueDto } from './dto/update-venue.dto';
 
 @Injectable()
 export class VenuesService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly uploadsService: UploadsService,
+  ) {}
 
   /** Public venue search: filters by optional district and search keyword `q`. */
   findAll(query: QueryVenuesDto) {
@@ -130,6 +134,34 @@ export class VenuesService {
       include: {
         photos: true,
         pitches: true,
+      },
+    });
+  }
+
+  /**
+   * Uploads a venue photo to Cloudinary and saves the URL in VenuePhoto.
+   * Ownership is verified BEFORE uploading so unauthorized users cannot waste storage.
+   */
+  async addPhoto(ownerId: string, venueId: string, fileBuffer: Buffer) {
+    const venue = await this.prisma.venue.findUnique({
+      where: { id: venueId },
+      select: { id: true, ownerId: true },
+    });
+
+    if (!venue) {
+      throw new NotFoundException('Venue not found');
+    }
+
+    if (venue.ownerId !== ownerId) {
+      throw new ForbiddenException('You do not own this venue');
+    }
+
+    const url = await this.uploadsService.uploadVenuePhoto(fileBuffer);
+
+    return this.prisma.venuePhoto.create({
+      data: {
+        venueId,
+        url,
       },
     });
   }

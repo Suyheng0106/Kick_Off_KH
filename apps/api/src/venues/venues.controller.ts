@@ -1,15 +1,23 @@
 import {
   Body,
   Controller,
+  FileTypeValidator,
   Get,
+  MaxFileSizeValidator,
   Param,
+  ParseFilePipe,
   Patch,
   Post,
   Query,
+  UploadedFile,
   UseGuards,
+  UseInterceptors,
 } from '@nestjs/common';
+import { FileInterceptor } from '@nestjs/platform-express';
 import {
   ApiBearerAuth,
+  ApiBody,
+  ApiConsumes,
   ApiCreatedResponse,
   ApiForbiddenResponse,
   ApiNotFoundResponse,
@@ -88,5 +96,48 @@ export class VenuesController {
     @Body() dto: UpdateVenueDto,
   ) {
     return this.venuesService.update(user.id, id, dto);
+  }
+
+  @Post('owner/venues/:id/photos')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(Role.OWNER)
+  @UseInterceptors(
+    FileInterceptor('file', {
+      limits: { fileSize: 5 * 1024 * 1024 }, // 5 MB max in memory
+    }),
+  )
+  @ApiBearerAuth()
+  @ApiConsumes('multipart/form-data')
+  @ApiBody({
+    schema: {
+      type: 'object',
+      required: ['file'],
+      properties: {
+        file: {
+          type: 'string',
+          format: 'binary',
+          description: 'Venue photo (JPEG, PNG, or WebP, max 5 MB)',
+        },
+      },
+    },
+  })
+  @ApiOperation({ summary: 'Upload a photo for a venue you own (Owner only)' })
+  @ApiCreatedResponse({ description: 'Photo uploaded and attached to venue' })
+  @ApiForbiddenResponse({ description: 'Not an owner or does not own this venue' })
+  @ApiNotFoundResponse({ description: 'Venue not found' })
+  uploadPhoto(
+    @CurrentUser() user: AuthenticatedUser,
+    @Param('id') id: string,
+    @UploadedFile(
+      new ParseFilePipe({
+        validators: [
+          new MaxFileSizeValidator({ maxSize: 5 * 1024 * 1024 }),
+          new FileTypeValidator({ fileType: /^image\/(jpeg|png|webp)$/ }),
+        ],
+      }),
+    )
+    file: Express.Multer.File,
+  ) {
+    return this.venuesService.addPhoto(user.id, id, file.buffer);
   }
 }

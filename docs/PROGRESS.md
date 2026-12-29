@@ -23,8 +23,8 @@ Tick each step when done and write what you learned in your own words.
 
 ## Week 3: Venues & Availability
 - [x] 3.1 Venues & pitches CRUD (owner)
-- [ ] 3.2 Photo upload (Cloudinary)
-- [ ] 3.3 Availability endpoint
+- [x] 3.2 Photo upload (Cloudinary)
+- [x] 3.3 Availability endpoint
 - [ ] 3.4 Venue list + filter UI
 - [ ] 3.5 Venue detail + slot picker UI
 
@@ -123,3 +123,13 @@ Tick each step when done and write what you learned in your own words.
 - Built public endpoints (`GET /venues?district=&q=`, `GET /venues/:id`) with case-insensitive filtering and `include` for photos & active pitches, plus owner CRUD (`GET/POST/PATCH /owner/venues`, `POST /owner/venues/:venueId/pitches`, `PATCH /owner/pitches/:id`).
 - Enforced **two layers of authorization**: `RolesGuard` (`@Roles(Role.OWNER)`) at the route level AND **resource ownership checks** (`venue.ownerId !== ownerId` -> `403 Forbidden`) in the service so one owner can never modify another owner's venue or pitch (prevents IDOR).
 - Used `@nestjs/swagger`'s `PartialType(CreateVenueDto)` to reuse validation and Swagger decorators on PATCH DTOs without duplicating code.
+
+### 3.2 Photo upload (Cloudinary)
+- Created `UploadsModule` / `UploadsService` wrapping Cloudinary's `upload_stream`, streaming in-memory `Buffer`s straight to cloud storage (stateless — no local disk files lost on redeploy!).
+- Added `POST /owner/venues/:id/photos` with `FileInterceptor` + `ParseFilePipe` (enforcing max 5 MB and `image/jpeg|png|webp` only) and Swagger `multipart/form-data` file picker.
+- Checked venue ownership **before** uploading to Cloudinary so unauthorized callers can never waste cloud storage.
+
+### 3.3 Availability endpoint
+- Built public `GET /pitches/:id/availability?date=YYYY-MM-DD`, generating 1-hour slots in **Cambodia time (`UTC+7`)** from `venue.openTime` to `venue.closeTime` while returning standard UTC ISO timestamps (`startAt` / `endAt`) for booking.
+- Used the half-open interval overlap check (`slotStart < booking.endAt && slotEnd > booking.startAt`) so back-to-back bookings (`18:00-19:00` and `19:00-20:00`) never conflict.
+- Filtered active holds accurately (`status = CONFIRMED` OR `status = PENDING AND holdExpiresAt > now`) and marked elapsed slots as `PAST` so the slot picker is accurate to the second.
